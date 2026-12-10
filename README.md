@@ -54,7 +54,7 @@ src/
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
+   git clone <https://github.com/TinchoMerca/Proyecto_Final_Backend_III>
    cd <shipnow>
    ```
 

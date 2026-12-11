@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: Object.values(USER_ROLES),
             default: USER_ROLES.USER
+        },
+        isAvailable: {
+            type: Boolean,
+            default: true
         }
     },
     {

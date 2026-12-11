@@ -36,6 +36,14 @@ class UsersRepository {
             projection: DEFAULT_PROJECTION
         }).lean();
     }
+
+    async insertMany(usersArray) {
+        const inserted = await UserModel.insertMany(usersArray);
+        return inserted.map((doc) => {
+            const { password, __v, ...safeUser } = doc.toObject();
+            return safeUser;
+        });
+    }
 }
 
 export const usersRepository = new UsersRepository();

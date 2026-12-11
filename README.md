@@ -1,4 +1,4 @@
-# ShipNow API — Pre-entrega Módulo 1 (Backend III)
+# ShipNow API — Backend III (Pre-entrega Módulo 2)
 
 API REST inicial de **ShipNow**, desarrollada desde cero con **Node.js (ES Modules)**, **Express** y **MongoDB (Mongoose)**. El proyecto está organizado bajo una arquitectura profesional por capas (`Router → Controller → Service → Repository → Model`), con configuración de entorno validada al arranque y constantes de dominio centralizadas.
 
@@ -11,6 +11,8 @@ API REST inicial de **ShipNow**, desarrollada desde cero con **Node.js (ES Modul
 - **MongoDB & Mongoose**
 - **dotenv** (gestión de variables de entorno)
 - **nodemon** (recarga automática en desarrollo)
+- **@faker-js/faker**
+- **bcrypt**
 
 ---
 
@@ -22,20 +24,31 @@ src/
 │   ├── db.config.js         # Conexión a MongoDB Atlas usando config.mongoUri
 │   └── env.config.js        # Carga y validación de variables de entorno (Object.freeze)
 ├── constants/
-│   └── index.js             # Constantes inmutables con Object.freeze (USER_ROLES, PRODUCT_STATUS)
+│   └── index.js             # Constantes inmutables (USER_ROLES, PRODUCT_STATUS, ORDER_STATUS, DELIVERY_STATUS, DELIVERY_PRIORITY)
 ├── controllers/
+│   ├── mocks.controller.js
 │   ├── products.controller.js
 │   └── users.controller.js
+├── mocks/
+│   ├── deliveries.mock.js
+│   ├── orders.mock.js
+│   └── users.mock.js
 ├── models/
+│   ├── delivery.model.js
+│   ├── order.model.js
 │   ├── product.model.js
 │   └── user.model.js
 ├── repositories/
+│   ├── deliveries.repository.js
+│   ├── orders.repository.js
 │   ├── products.repository.js
 │   └── users.repository.js
 ├── routes/
+│   ├── mocks.router.js
 │   ├── products.router.js
 │   └── users.router.js
 ├── services/
+│   ├── mocks.service.js
 │   ├── products.service.js
 │   └── users.service.js
 └── app.js                   # Punto de entrada de la aplicación
@@ -54,8 +67,8 @@ src/
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone <https://github.com/TinchoMerca/Proyecto_Final_Backend_III>
-   cd <shipnow>
+   git clone https://github.com/TinchoMerca/Proyecto_Final_Backend_III
+   cd Proyecto_Final_Backend_III
    ```
 
 2. **Instalar las dependencias:**
@@ -105,6 +118,39 @@ src/
 | `POST` | `/api/users` | Crea un nuevo usuario (valida el rol contra `USER_ROLES` y evita emails duplicados devolviendo `409 Conflict`). |
 | `PUT` | `/api/users/:id` | Actualiza un usuario existente por su ID. |
 | `DELETE` | `/api/users/:id` | Elimina un usuario por su ID. |
+
+### Módulo de Mocking y carga de datos de prueba (`/api/mocks`)
+
+> Disponible únicamente cuando `NODE_ENV` es distinto de `production`.
+
+Permite generar datos simulados realistas (con `@faker-js/faker` y contraseñas encriptadas con `bcrypt`) respetando los modelos reales de MongoDB, sus relaciones y las constantes del dominio (`USER_ROLES`, `ORDER_STATUS`, `DELIVERY_STATUS`, `DELIVERY_PRIORITY`).
+
+#### 1. Endpoints de simulación (no guardan en MongoDB)
+
+| Método | Endpoint | Parámetro opcional | Qué genera |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/mocks/users` | `?qty=10` (máx. 100) | Usuarios con roles válidos y contraseña encriptada |
+| `GET` | `/api/mocks/drivers` | `?qty=5` (máx. 100) | Repartidores con rol `driver` y flag `isAvailable` |
+| `GET` | `/api/mocks/orders` | `?qty=10` (máx. 100) | Pedidos con ítems, total calculado, estado y prioridad |
+| `GET` | `/api/mocks/deliveries` | `?qty=10` (máx. 100) | Entregas con estado y prioridad válidos |
+
+#### 2. Carga controlada de datos en MongoDB (Seeding)
+
+- **Endpoint:** `POST /api/mocks/generateData`
+- **Descripción:** Genera e inserta registros en MongoDB respetando el orden de dependencias (`users` y `drivers` → `orders` asociados a usuarios reales → `deliveries` asociadas a pedidos y repartidores reales).
+- **Body de ejemplo (`application/json`):**
+  ```json
+  {
+    "users": 10,
+    "drivers": 5,
+    "orders": 15,
+    "deliveries": 10
+  }
+  ```
+
+**Validaciones**
+
+Todos los valores deben ser enteros entre 0 y 100, con al menos una cantidad mayor a 0. Si se solicitan orders sin usuarios o deliveries sin pedidos en la base, el endpoint devuelve 400 con un mensaje descriptivo.
 
 ---
 
